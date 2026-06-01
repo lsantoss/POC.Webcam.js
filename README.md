@@ -8,7 +8,7 @@ This application contains an example of crud using the Webcam.js library to capt
 
 - .Net 9
 
-## Libraries (only most important):
+## Dependencies (only most important):
 
 - Bootstrap
 - Jquery
