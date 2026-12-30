@@ -1,0 +1,156 @@
+name: .NET CI Workflow
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'test/**'
+      - '.dockerignore'
+      - '.editorconfig'
+      - '.github/workflows/build_and_test.yml'
+      - 'Directory.Build.props'
+      - 'POC.Webcam.js.slnx'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'test/**'
+      - '.dockerignore'
+      - '.editorconfig'
+      - '.github/workflows/build_and_test.yml'
+      - 'Directory.Build.props'
+      - 'POC.Webcam.js.slnx'
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore -p:Configuration=Release
+
+      - name: Build project
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Check code style
+        run: dotnet format style --verify-no-changes --severity warn --no-restore
+
+      - name: Install E2E browser
+        run: pwsh test/Test.E2E/bin/Release/net11.0/playwright.ps1 install --with-deps --only-shell chromium
+
+      - name: Run tests
+        run: dotnet test --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage" --results-directory ./coverage
+
+      - name: Install ReportGenerator
+        id: install_reportgenerator
+        continue-on-error: true
+        run: dotnet tool install -g dotnet-reportgenerator-globaltool
+
+      - name: Generate coverage report
+        id: generate_report
+        continue-on-error: true
+        if: steps.install_reportgenerator.outcome == 'success'
+        run: reportgenerator -reports:"./coverage/**/coverage.cobertura.xml" -targetdir:"./coverage/report" -reporttypes:"HtmlInline"
+
+      - name: Upload coverage report
+        if: steps.generate_report.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: ./coverage/report/
+
+      - name: Publish project
+        run: dotnet publish src/POC.Webcam.js/POC.Webcam.js.csproj --configuration Release --no-build --output ./publish
+
+      - name: Build Docker image
+        run: docker build --file src/POC.Webcam.js/Dockerfile --provenance=false --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" --tag poc-webcam-js .
+
+      - name: Package release files
+        if: github.event_name == 'push'
+        run: |
+          (cd publish && zip -r ../POC.Webcam.js.zip .)
+          docker save --output poc-webcam-js.tar poc-webcam-js
+
+      - name: Upload release files
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-files
+          path: |
+            POC.Webcam.js.zip
+            poc-webcam-js.tar
+          retention-days: 1
+
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    if: github.event_name == 'push'
+    permissions:
+      contents: write
+      packages: write
+    # One release at a time, so that two pushes never get the same version.
+    concurrency:
+      group: release
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Adds 1 to the last number of the latest version. To change the others, create a tag such as v1.1.0 by hand.
+      # Without changes in the application since the latest version, VERSION is not defined and the next steps do not run.
+      - name: Define version
+        run: |
+          latest=$(git tag --sort=version:refname | sed -nE 's/^v([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' | tail -n 1)
+          if [ -z "$latest" ]; then
+            version=1.0.0
+          elif git diff --quiet "v$latest" HEAD -- src Directory.Build.props; then
+            echo "No changes in the application since v$latest."
+            exit 0
+          else
+            version="${latest%.*}.$((${latest##*.} + 1))"
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Download release files
+        if: env.VERSION != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: release-files
+
+      # Runs before the release, so that a version is only created when its image is available.
+      - name: Publish Docker image
+        if: env.VERSION != ''
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker load --input poc-webcam-js.tar
+          docker tag poc-webcam-js "$IMAGE:$VERSION"
+          docker tag poc-webcam-js "$IMAGE:latest"
+          docker push "$IMAGE:$VERSION"
+          docker push "$IMAGE:latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ghcr.io/${{ github.repository_owner }}/poc-webcam-js
+
+      - name: Create release
+        if: env.VERSION != ''
+        run: |
+          mv POC.Webcam.js.zip "POC.Webcam.js-$VERSION.zip"
+          gh release create "v$VERSION" "POC.Webcam.js-$VERSION.zip" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
