@@ -2,6 +2,7 @@
 **/.dockerignore
 **/.env
 **/.git
+**/.github
 **/.gitignore
 **/.project
 **/.settings
@@ -14,15 +15,19 @@
 **/azds.yaml
 **/bin
 **/charts
+**/coverage
 **/docker-compose*
 **/Dockerfile*
 **/node_modules
 **/npm-debug.log
 **/obj
 **/secrets.dev.yaml
+**/TestResults
 **/values.dev.yaml
+*.slnx
 LICENSE
 README.md
+test
 !**/.gitignore
 !.git/HEAD
 !.git/config
