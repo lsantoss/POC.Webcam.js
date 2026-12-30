@@ -816,6 +816,7 @@ file static class PersonPageTestCaseSource
     public static readonly object[] Create_InvalidField_ShouldDisplayMessage =
     [
         new object[] { "#Name", "", "The Name field is required" },
+        new object[] { "#Name", "   ", "The Name field is required" },
         new object[] { "#Name", "A", "The Name field must have between 2 and 50 characters." },
         new object[] { "#Birth", "", "The Birth field is required" },
         new object[] { "#Birth", "1899-12-31", "The Birth field must be between 01/01/1900 and today." },

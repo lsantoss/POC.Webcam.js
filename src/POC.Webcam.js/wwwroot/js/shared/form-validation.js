@@ -2,6 +2,8 @@ import { notifyError } from "./notifications.js";
 
 let currentToast = null;
 
+$.validator.setDefaults({ normalizer: value => typeof value === "string" ? value.trim() : value });
+
 $("form").on("invalid-form", (event, validator) => showMessages(validator.errorList.map(error => error.message)));
 
 showMessages($(".field-validation-error, .validation-summary-errors li").get().map(element => element.textContent));
