@@ -1,100 +1,107 @@
-﻿﻿@using POC.Webcam.js.Models.Person
-@model PersonViewModel
+﻿@model PersonViewModel
+
+@{
+    var hasPhoto = ViewData.ModelState.GetFieldValidationState("Image") == ModelValidationState.Valid;
+}
 
 <h2>Insert Person</h2>
 <hr />
 
-<div class="row">
-    <div class="col-md-12">
-        <form asp-controller="Person" asp-action="Create" enctype="multipart/form-data">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<form asp-controller="Person" asp-action="Create" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="visually-hidden"></div>
 
-            <div class="row">
-                <div class="col-md-4">
-                    <div class="form-group">
-                        <label asp-for="Name" class="control-label"></label>
-                        <input asp-for="Name" class="form-control" type="text" required maxlength="50" />
-                        <span asp-validation-for="Name" class="text-danger"></span>
-                    </div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" type="text" required maxlength="50" />
+                <span asp-validation-for="Name" class="visually-hidden"></span>
+            </div>
 
-                    <div class="form-group">
-                        <label asp-for="Birth" class="control-label"></label>
-                        <input asp-for="Birth" class="form-control" type="date" required />
-                        <span asp-validation-for="Birth" class="text-danger"></span>
-                    </div>
+            <div class="mb-3">
+                <label asp-for="Birth" class="form-label"></label>
+                <input asp-for="Birth" class="form-control" type="date" required />
+                <span asp-validation-for="Birth" class="visually-hidden"></span>
+            </div>
 
-                    <div class="form-group">
-                        <label asp-for="Email" class="control-label"></label>
-                        <input asp-for="Email" class="form-control" type="email" required maxlength="50" />
-                        <span asp-validation-for="Email" class="text-danger"></span>
-                    </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" type="email" required maxlength="50" />
+                <span asp-validation-for="Email" class="visually-hidden"></span>
+            </div>
 
-                    <div class="form-group">
-                        <label asp-for="Password" class="control-label"></label>
-                        <input asp-for="Password" class="form-control" type="password" required maxlength="100" />
-                        <span asp-validation-for="Password" class="text-danger"></span>
-                    </div>
+            <div class="mb-3">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" type="tel" required />
+                <span asp-validation-for="Phone" class="visually-hidden"></span>
+            </div>
 
-                    <div class="form-group">
-                        <label asp-for="Image" class="control-label"></label>
-                        <input asp-for="Image" class="form-control" type="text" readonly required id="imageBase64StringField"/>
-                        <span asp-validation-for="Image" class="text-danger"></span>
-                    </div>
+            <div class="mb-3">
+                <label asp-for="Image" class="form-label pe-none"></label>
+                <input asp-for="Image" class="form-control bg-body-secondary pe-none" type="text" readonly required tabindex="-1" />
+                <span asp-validation-for="Image" class="visually-hidden"></span>
+            </div>
+        </div>
+
+        <div class="col-md-8" id="div-photo">
+            <fieldset class="mb-4">
+                <legend class="fs-6">Profile picture</legend>
+
+                <div class="form-check">
+                    <input type="radio" class="form-check-input" name="photo-source" value="webcam" id="radioWebcam" checked />
+                    <label class="form-check-label" for="radioWebcam">Capture an image with the webcam</label>
                 </div>
 
-                <div class="col-md-8">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <label class="control-label">Profile picture</label>
-                            <br />
-                            <input type="radio" value="webcam" id="radioWebcam" onclick="showWebcam()" checked> Capture an Image with Webcam<br>
-                            <input type="radio" value="inputFile" id="radioInputFile" onclick="showInputFile()"> Choose a local photo<br>
-                            <br />
-                        </div>
+                <div class="form-check">
+                    <input type="radio" class="form-check-input" name="photo-source" value="file" id="radioInputFile" />
+                    <label class="form-check-label" for="radioInputFile">Choose a local photo</label>
+                </div>
+            </fieldset>
+
+            <div class="row">
+                <div class="col-md-6 mb-3" id="div-source-webcam">
+                    <p class="mb-2">Camera</p>
+                    <div id="divWebcam"></div>
+                    <button type="button" class="btn btn-primary mt-3" data-action="take-picture">Take a picture</button>
+                </div>
+
+                <div class="col-md-6 mb-3" id="div-source-file" hidden>
+                    <p class="mb-2">Upload image</p>
+                    <div class="upload-area">
+                        <img src="~/images/upload-cloud.png" width="90" height="90" alt="" />
+                        <p class="mb-0">
+                            Drag the image here<br />
+                            or<br />
+                            click to find one<br />
+                            on your device
+                        </p>
+                        <input type="file" accept="image/png,image/jpeg" data-action="choose-file" aria-label="Photo of the device" />
                     </div>
+                    <p class="form-text">We recommend choosing an image of 140x180 size, in .png or .jpeg format</p>
+                </div>
 
-                    <div class="row" id="divChoice">
-                        <div class="col-md-6">
-                            <div class="panel panel-default">
-                                <div class="panel-heading">Camera</div>
-                                <div class="panel-body">
-                                    <div id="divWebcam" class="center-block"></div>
-                                    <br />
-                                    <input type="button" class="btn btn-primary" value="Take a picture" onClick="takePicture()">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="panel panel-default">
-                                <div class="panel-heading">Final photo</div>
-                                <div class="panel-body">
-                                    <div id="imageResult" style="height:160px;"></div>
-                                </div>
-                            </div>
-                        </div>                        
+                <div class="col-md-6 mb-3">
+                    <p class="mb-2">Final photo</p>
+                    <div id="imageResult" hidden="@(!hasPhoto)">
+                        <img src="@(hasPhoto ? $"data:image/png;base64,{Model.Image}" : null)" class="final-photo" alt="Final photo" />
+                        <br />
+                        <button type="button" class="btn btn-primary mt-3" data-action="discard-photo">Discard</button>
                     </div>
                 </div>
             </div>
-
-            <hr />
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="form-group">
-                        <input type="submit" value="Insert" class="btn btn-primary" />
-                        <a asp-action="Index" class="btn btn-dark">Back to List</a>
-                    </div>
-                </div>
-            </div>
-        </form>
+        </div>
     </div>
-</div>
 
-<partial name="_ModalImageCustomization.cshtml" />
+    <hr />
 
-<script src="~/lib/webcamjs/webcam.js"></script>
-<script src="~/js/Person/create.js"></script>
+    <input type="submit" value="Insert" class="btn btn-primary" />
+    <a asp-action="Index" class="btn btn-dark">Back to List</a>
+</form>
+
+<partial name="_ModalImageCustomization" />
 
 @section Scripts {
-    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/lib/webcamjs/webcam.min.js" asp-append-version="true"></script>
+    <script type="module" src="~/js/persons/index.js" asp-append-version="true"></script>
 }

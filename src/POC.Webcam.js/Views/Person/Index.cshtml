@@ -1,13 +1,11 @@
-﻿﻿@using POC.Webcam.js.Models.Person
-@model IEnumerable<PersonViewModel>
+﻿@model IEnumerable<PersonViewModel>
 
-<h2 class="float-left">Person List</h2>
-
-<p class="float-right">
+<div class="d-flex justify-content-between align-items-center">
+    <h2>Person List</h2>
     <a asp-controller="Person" asp-action="Create" class="btn btn-primary">Insert person</a>
-</p>
+</div>
 
-<table class="table mt-3">
+<table class="table align-middle mt-3">
     <thead>
         <tr>
             <th>@Html.DisplayNameFor(model => model.Image)</th>
@@ -15,23 +13,27 @@
             <th>@Html.DisplayNameFor(model => model.Name)</th>
             <th>@Html.DisplayNameFor(model => model.Birth)</th>
             <th>@Html.DisplayNameFor(model => model.Email)</th>
+            <th>@Html.DisplayNameFor(model => model.Phone)</th>
             <th>Actions</th>
         </tr>
     </thead>
 
-    <tbody style="font-size:115%;">
-        @if (Model != null && Model.Count() > 0)
+    <tbody>
+        @if (Model.Any())
         {
             foreach (var item in Model)
             {
                 <tr>
-                    <td><img src="data:image/png;base64, @item.Image" width="80" height="80" style="border-radius:100%;" /></td>
-                    <td style="vertical-align: middle;">@Html.DisplayFor(modelItem => item.Id)</td>
-                    <td style="vertical-align: middle;">@Html.DisplayFor(modelItem => item.Name)</td>
-                    <td style="vertical-align: middle;">@Html.DisplayFor(modelItem => item.Birth)</td>
-                    <td style="vertical-align: middle;">@Html.DisplayFor(modelItem => item.Email)</td>
-                    <td style="vertical-align: middle;">
-                        @Html.ActionLink("Delete", "Delete", new { id = item.Id }, new { @class = "btn btn-danger" })
+                    <td>
+                        <img src="data:image/png;base64,@item.Image" width="80" height="80" class="rounded-circle object-fit-cover" alt="Person image" />
+                    </td>
+                    <td>@Html.DisplayFor(modelItem => item.Id)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Birth)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Phone)</td>
+                    <td>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger">Delete</a>
                     </td>
                 </tr>
             }
@@ -39,10 +41,7 @@
         else
         {
             <tr>
-                <td colspan="6">
-                    <br />
-                    <center><span class="text-uppercase">There is no record to be listed!</span></center>
-                </td>
+                <td colspan="7" class="text-center text-uppercase py-4">There is no record to be listed!</td>
             </tr>
         }
     </tbody>

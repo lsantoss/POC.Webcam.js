@@ -1,0 +1,22 @@
+﻿<input type="hidden" id="toast-success" value="@TempData["toast-success"]" />
+<input type="hidden" id="toast-info" value="@TempData["toast-info"]" />
+<input type="hidden" id="toast-error" value="@TempData["toast-error"]" />
+
+<div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3"></div>
+
+<template id="toast-template">
+    <div class="toast border-0 overflow-hidden" aria-atomic="true">
+        <div class="d-flex align-items-center">
+            <div class="toast-body ps-3">
+                <div class="toast-message">
+                    <svg class="toast-icon" fill="currentColor" aria-hidden="true">
+                        <use></use>
+                    </svg>
+                    <span></span>
+                </div>
+            </div>
+            <button type="button" class="btn-close me-3 ms-auto" aria-label="Close"></button>
+        </div>
+        <div class="toast-progress"></div>
+    </div>
+</template>

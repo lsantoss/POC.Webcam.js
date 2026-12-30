@@ -18,31 +18,25 @@ public class PersonController : Controller
     public IActionResult Create() => View();
 
     [HttpPost]
-    public async Task<IActionResult> Create(IFormCollection collection)
+    public IActionResult Create(PersonViewModel person)
     {
-        var person = new PersonViewModel();
-        var modelIsValid = await TryUpdateModelAsync(person);
+        if (!ModelState.IsValid)
+            return View(person);
 
-        if (modelIsValid)
-        {
-            person.Id = _personList.Count > 0 ? _personList.Max(x => x.Id) + 1 : 1;
-            person.CypherPassword();
-            _personList.Add(person);
+        person.Id = _personList.Count > 0 ? _personList.Max(x => x.Id) + 1 : 1;
+        _personList.Add(person);
 
-            TempData["toastr-success"] = "Person added successfully!";
-            return RedirectToAction("Index");
-        }
-        else
-        {
-            TempData["toastr-error"] = "Error getting form data!";
-            return RedirectToAction("Index");
-        }
+        TempData["toast-success"] = "Person added successfully!";
+        return RedirectToAction("Index");
     }
 
     [HttpGet]
     public IActionResult Delete(long id)
     {
         var person = _personList.FirstOrDefault(x => x.Id == id);
+        if (person == null)
+            return PersonNotFound();
+
         return View(person);
     }
 
@@ -50,10 +44,18 @@ public class PersonController : Controller
     public IActionResult Delete(long id, IFormCollection collection)
     {
         var person = _personList.FirstOrDefault(x => x.Id == id);
-        if (person != null)
-            _personList.Remove(person);
+        if (person == null)
+            return PersonNotFound();
 
-        TempData["toastr-success"] = "Person successfully deleted!";
+        _personList.Remove(person);
+
+        TempData["toast-success"] = "Person successfully deleted!";
+        return RedirectToAction("Index");
+    }
+
+    private RedirectToActionResult PersonNotFound()
+    {
+        TempData["toast-error"] = "Person not found!";
         return RedirectToAction("Index");
     }
 }
