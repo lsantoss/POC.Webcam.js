@@ -63,7 +63,7 @@ jobs:
         id: generate_report
         continue-on-error: true
         if: steps.install_reportgenerator.outcome == 'success'
-        run: reportgenerator -reports:"./coverage/**/coverage.cobertura.xml" -targetdir:"./coverage/report" -reporttypes:"HtmlInline"
+        run: reportgenerator -reports:"./coverage/**/coverage.cobertura.xml" -targetdir:"./coverage/report" -reporttypes:"HtmlInline" -filefilters:"-*/obj/*"
 
       - name: Upload coverage report
         if: steps.generate_report.outcome == 'success'
