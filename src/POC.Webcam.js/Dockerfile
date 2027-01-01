@@ -1,5 +1,5 @@
+# Without USER, because the debugger runs this stage and needs root to read the HTTPS certificate of a Linux host.
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
-USER app
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
@@ -21,4 +21,5 @@ RUN dotnet publish "./POC.Webcam.js.csproj" -c $BUILD_CONFIGURATION -o /app/publ
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+USER app
 ENTRYPOINT ["dotnet", "POC.Webcam.js.dll"]
